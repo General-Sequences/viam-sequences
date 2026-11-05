@@ -56,10 +56,9 @@ def test_key_file_is_an_absolute_path_on_the_machine():
         settings.read({**attrs, "key_file": "robot.key"})
 
 
-def test_a_planner_is_named_beside_the_policy_it_runs_and_is_unset_otherwise():
-    attrs = {"policy": "pick-cube_user", "hz": 10, "arm": "a"}
-    assert settings.read(attrs).planner is None
-    s = settings.read({**attrs, "planner": "site-planner_user"})
-    assert (s.policy, s.planner) == ("pick-cube_user", "site-planner_user")
-    with pytest.raises(ValueError, match="planner must be a non-empty string"):
-        settings.read({**attrs, "planner": " "})
+def test_a_config_that_still_names_a_planner_is_refused_saying_so():
+    """The user 11-05: "we justmake tiat part of the polciy" - a machine names its policy alone."""
+    with pytest.raises(ValueError, match="planner is gone: planning is part of the policy now"):
+        settings.read({"policy": "p", "hz": 10, "arm": "a", "planner": "site_user"})
+
+

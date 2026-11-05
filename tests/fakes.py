@@ -16,14 +16,6 @@ from viam.proto.common import ResponseMetadata
 from viam.proto.component.arm import JointPositions
 
 import sequence_ai
-from sequence_ai.errors import from_response
-
-
-def no_plan_yet(retry_after_s: float | None = None) -> sequence_ai.WaitingForPlan:
-    """What the SDK raises at a worker's 409 for a robot whose planner has not planned for its episode."""
-    return from_response(409, {"detail": "waiting for site-planner_user to plan for this episode", "code": "conflict",
-                               "retry_after_s": retry_after_s,
-                               "details": {"reason": "waiting_for_plan", "planner": "site-planner_user"}})
 
 
 class FakeArm:
