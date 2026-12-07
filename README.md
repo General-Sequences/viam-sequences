@@ -115,5 +115,6 @@ played since asking.
 
 ### Safety
 
-An answer is model output, not a safe command. Apart from `max_joint_step_deg`, this module checks nothing: your
-arm's own limits apply. Keep an emergency stop within reach.
+An answer is model output, not a safe command. Apart from `max_joint_step_deg`, and a joint or gripper value that is
+not a finite number (NaN or infinity), which stops the arm the same way, this module checks nothing: your arm's own
+limits apply. Keep an emergency stop within reach.

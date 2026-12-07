@@ -210,6 +210,18 @@ class Loop:
         if len(values) < n:
             raise Refused(f"the policy's rows hold {len(values)} values and the arm has {n} joints")
         target = np.degrees(values[:n]) if s.joint_unit == "radians" else np.asarray(values[:n], dtype=np.float64)
+        # A value this step plays that is not a finite number is never sent, whatever max_joint_step_deg is: NaN passes
+        # every comparison as false, so the step limit let it through to the arm, whose driver decides alone what to do
+        # with it, and a gripper column of NaN read as "open" and let go of what the gripper held; an infinite target
+        # (radians too large to hold in degrees become one) went to the arm whenever the limit was off. Refused before
+        # anything moves, as a step past the limit is: the loop stops and the arm is told to stop.
+        bad = next((j for j in range(n) if not np.isfinite(target[j])), None)
+        if bad is not None:
+            raise Refused(f"step {self.steps}: joint {bad} would be sent {target[bad]} degrees, which is not a finite "
+                          "number; the arm is stopped")
+        if self.gripper is not None and len(values) > n and not np.isfinite(values[n]):
+            raise Refused(f"step {self.steps}: the gripper's column is {values[n]}, which is not a finite number; the "
+                          "arm is stopped")
         if s.max_joint_step_deg > 0:
             moved = np.abs(target - np.asarray(degrees, dtype=np.float64))
             joint = int(np.argmax(moved))

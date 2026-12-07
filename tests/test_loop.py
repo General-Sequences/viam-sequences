@@ -155,6 +155,42 @@ def test_a_row_moving_a_joint_past_max_joint_step_deg_is_refused_and_stops_the_a
     assert "joint 0" in status["error"] and "45" in status["error"] and "max_joint_step_deg" in status["error"]
 
 
+@pytest.mark.parametrize("value, limit", [(np.nan, None), (np.nan, 0), (np.inf, 0), (-np.inf, 0)])
+def test_a_row_whose_joint_is_not_a_finite_number_is_refused_and_stops_the_arm(value, limit):
+    """NaN passes every comparison as false - max_joint_step_deg let it through to the arm - and with the limit off an
+    infinite target went too: either is refused before the arm moves, as a step past the limit is, the arm stopped."""
+    arm = FakeArm([0.0] * 6)
+    answer = np.radians([[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]])
+    answer[1, 2] = value
+    loop = make({} if limit is None else {"max_joint_step_deg": limit}, arm, {}, None, FakePolicy([answer]))
+    run(loop, 5)
+    status = loop.status()
+    assert degrees(arm) == [[0.0] * 6] and status["state"] == "error" and arm.stops == 1
+    assert status["error"] == (f"step 2: joint 2 would be sent {np.degrees(value)} degrees, which is not a finite "
+                               "number; the arm is stopped")
+
+
+def test_a_gripper_column_that_is_not_a_finite_number_is_refused_before_the_gripper_is_told():
+    """A gripper column of NaN read as below the threshold, and the gripper let go of what it held: it is refused, the
+    arm stopped and the gripper left as it was."""
+    arm, hand = FakeArm([0.0] * 6), FakeGripper()
+    loop = make({"gripper": "hand"}, arm, {}, hand, FakePolicy([rows(0, 0, gripper=[0.9, np.nan])]))
+    run(loop, 5)
+    status = loop.status()
+    assert hand.calls == ["grab"] and degrees(arm) == [[0.0] * 6] and status["state"] == "error" and arm.stops == 1
+    assert status["error"] == "step 2: the gripper's column is nan, which is not a finite number; the arm is stopped"
+
+
+def test_a_column_past_the_arms_joints_and_gripper_is_not_read():
+    """Only what a step plays is checked: a row's values past the arm's joints - and past the gripper's column, or with
+    no gripper - are not, so an answer that carries more than the arm plays is played as before."""
+    arm = FakeArm([0.0] * 6)
+    answer = np.hstack([rows(1, 2), np.full((2, 2), np.nan)])
+    loop = make({}, arm, {}, None, FakePolicy([answer]))
+    run(loop, 4)
+    assert [m[0] for m in degrees(arm)] == [1, 2] and loop.status()["state"] != "error"
+
+
 def test_a_policy_error_stops_it_and_says_so():
     class Failing(FakePolicy):
         def act(self):
