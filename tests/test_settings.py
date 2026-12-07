@@ -43,7 +43,7 @@ def test_a_wrong_attribute_is_refused_naming_it(attrs, said):
 
 
 @pytest.mark.parametrize("name", ["api_key", "key", "SEQUENCES_API_KEY"])
-def test_the_robot_key_is_refused_in_the_attributes_which_anyone_who_sees_the_config_reads(name):
+def test_the_key_is_refused_in_the_attributes_which_anyone_who_sees_the_config_reads(name):
     with pytest.raises(ValueError, match="SEQUENCES_API_KEY"):
         settings.read({"policy": "p", "hz": 10, "arm": "a", name: "sk-robot"})
 

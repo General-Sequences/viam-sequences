@@ -8,7 +8,7 @@ what it must be - viam-server shows it on the machine's page before anything run
 What the policy reads goes under the keys its observe function reads them by: each camera under its key (a list of
 camera names puts each under its own name), the arm's joints under `joints_key`, the gripper under `gripper_key`, an
 `instruction` under `instruction_key`. A robot a planner plans for names it, `planner`, beside the policy it runs, one
-of that planner's members. The robot key is never an attribute: everyone who can see the machine's config reads its
+of that planner's members. The key is never an attribute: everyone who can see the machine's config reads its
 attributes. It goes in a file on the machine, `key_file` - viam-server writes a module's environment into the machine's
 logs when it starts it, so SEQUENCES_API_KEY there works but is logged.
 """
@@ -42,7 +42,7 @@ class Settings:
     joint_unit: str = "radians"               # the policy's: the arm reads and takes degrees
     gripper_threshold: float = 0.5            # the gripper column at or above it: closed
     max_joint_step_deg: float = 20.0          # a row moving a joint further in one step is refused; 0: no limit
-    key_file: Optional[str] = None            # the robot key's file on the machine; unset, SEQUENCES_API_KEY
+    key_file: Optional[str] = None            # the key's file on the machine; unset, SEQUENCES_API_KEY
 
     def dependencies(self) -> list[str]:
         """The resources it drives, as viam-server is told them: the arm, the gripper, each camera once."""
@@ -94,7 +94,7 @@ def read(attrs: Mapping[str, Any]) -> Settings:
     """The attributes as Settings; ValueError naming the first one that is wrong."""
     for key in _KEY_ATTRS:
         if key in attrs:
-            raise ValueError(f"{key}: the robot key goes in a file on the machine (key_file) or the module's environment "
+            raise ValueError(f"{key}: the key goes in a file on the machine (key_file) or the module's environment "
                              "(SEQUENCES_API_KEY) - never in its attributes, which everyone who can see this machine's "
                              "config reads")
     unknown = sorted(set(attrs) - set(_KNOWN))

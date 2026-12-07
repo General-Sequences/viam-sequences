@@ -12,7 +12,8 @@ A generic service (`rdk:service:generic`).
 ### Before you start
 
 1. Deploy your policy: `seq deploy`. Its name is what you put in `policy`.
-2. Give this machine a key of its own: `seq robot add --policy pick-cube_user`. The key is printed once.
+2. Make a key for this machine on the console's [Keys page](https://app.generalsequences.com/keys/). It is shown
+   once.
 3. On the machine, put the key in a file only its owner can read:
 
    ```sh
@@ -51,7 +52,7 @@ Add the module to the machine, then the service, naming the arm, gripper and cam
 | `planner` | no | The planner it runs through, when a planner tells it what to do. See [Through a planner](#through-a-planner). |
 | `hz` | yes | Steps a second: one row of the policy's answer is played each step. |
 | `arm` | yes | The arm the policy drives. |
-| `key_file` | no | The file on the machine that holds the robot key. Unset, `SEQUENCES_API_KEY` from the module's environment. |
+| `key_file` | no | The file on the machine that holds its key. Unset, `SEQUENCES_API_KEY` from the module's environment. |
 | `gripper` | no | The gripper the policy opens and closes. |
 | `cameras` | no | A list of camera names, or a map from the key your policy reads a frame by to the camera. |
 | `joints_key` | no | The key your policy reads the arm's joints by. Default `joints`. |
@@ -68,7 +69,7 @@ Add the module to the machine, then the service, naming the arm, gripper and cam
 ### Through a planner
 
 When a planner tells your policy what to do, name both: `policy` is the policy this machine runs, one of the planner's
-`members=`, and `planner` is the planner. The machine's robot key stays the policy's.
+`members=`, and `planner` is the planner. The machine's key stays the same.
 
 ```json
 {

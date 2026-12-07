@@ -4,7 +4,7 @@ The Viam service: a policy deployed on Sequences driving this machine's arm, its
 In one sentence: viam-server builds it from the machine's config - validate_config names the arm, gripper and cameras
 it drives, so they are up first - and a person runs it from the machine's page with do_command: {"command": "start"},
 {"command": "stop"} to take the arm over with Viam's own controls, {"command": "status"}. The loop is loop.Loop; the
-robot key comes from a file on the machine (key_file) or the module's environment (SEQUENCES_API_KEY), never from its
+key comes from a file on the machine (key_file) or the module's environment (SEQUENCES_API_KEY), never from its
 attributes.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from loop import Loop, Refused
 
 
 def connect(model: str, key_file: Optional[str] = None, planner: Optional[str] = None) -> Any:
-    """The policy's connection, sequence_ai.connect - through `planner` when one is named, with the same robot key: read
+    """The policy's connection, sequence_ai.connect - through `planner` when one is named, with the same key: read
     from `key_file`, a file on the machine, else SEQUENCES_API_KEY from the module's environment - which viam-server
     writes into the machine's logs when it starts the module, the key with it; a key file never passes through the config
     or the logs. [CONFIDENCE: CONFIRMED 100% - viam-server 1.14.0's log on the testing machine, 10-27: "Starting module
@@ -42,9 +42,9 @@ def connect(model: str, key_file: Optional[str] = None, planner: Optional[str] =
     try:
         key = pathlib.Path(key_file).read_text().strip()
     except OSError as exc:
-        raise Refused(f"could not read the robot key from key_file {key_file}: {exc.strerror or exc}") from None
+        raise Refused(f"could not read the key from key_file {key_file}: {exc.strerror or exc}") from None
     if not key:
-        raise Refused(f"key_file {key_file} is empty: it holds the robot key `seq robot add` printed")
+        raise Refused(f"key_file {key_file} is empty: it holds the key made on the console's Keys page")
     return sequence_ai.connect(name, api_key=key, **through)
 
 
