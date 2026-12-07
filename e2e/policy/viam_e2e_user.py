@@ -4,20 +4,20 @@ radians under "joints", the gripper - and answers ten rows, each moving every jo
 asked (the other way if the frame is not a real HxWx3 uint8 image), the gripper closed from the sixth row on. The arm
 climbing is the proof that frames and joints went in and rows came out.
 
-    seq deploy e2e/policy/viam_e2e_user.py
+    sequence deploy e2e/policy/viam_e2e_user.py
 """
 import numpy as np
 
-import seq
+import sequence_ai
 
 
-@seq.policy(gpu="cpu", hz=10, action_chunk_valid_len=10, action_chunk_replan_at=5, name="viam-e2e")
+@sequence_ai.policy(gpu="cpu", hz=10, action_chunk_valid_len=10, action_chunk_replan_at=5, name="viam-e2e")
 class ViamE2E_user:
-    @seq.observe
+    @sequence_ai.observe
     def take(self, obs):
         self.obs = obs
 
-    @seq.infer
+    @sequence_ai.infer
     def answer(self):
         frame, joints = self.obs["front"], np.asarray(self.obs["joints"], dtype=np.float64)
         seen = frame.ndim == 3 and frame.shape[2] == 3 and frame.dtype == np.uint8 and frame.size > 0

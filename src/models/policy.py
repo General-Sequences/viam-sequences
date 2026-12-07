@@ -44,7 +44,7 @@ def connect(model: str, key_file: Optional[str] = None, planner: Optional[str] =
     except OSError as exc:
         raise Refused(f"could not read the robot key from key_file {key_file}: {exc.strerror or exc}") from None
     if not key:
-        raise Refused(f"key_file {key_file} is empty: it holds the robot key `seq robot add` printed")
+        raise Refused(f"key_file {key_file} is empty: it holds the robot key `sequence robot add` printed")
     return sequence_ai.connect(name, api_key=key, **through)
 
 

@@ -11,8 +11,8 @@ A generic service (`rdk:service:generic`).
 
 ### Before you start
 
-1. Deploy your policy: `seq deploy`. Its name is what you put in `policy`.
-2. Give this machine a key of its own: `seq robot add --policy pick-cube_user`. The key is printed once.
+1. Deploy your policy: `sequence deploy`. Its name is what you put in `policy`.
+2. Give this machine a key of its own: `sequence robot add --policy pick-cube_user`. The key is printed once.
 3. On the machine, put the key in a file only its owner can read:
 
    ```sh
@@ -83,8 +83,8 @@ When a planner tells your policy what to do, name both: `policy` is the policy t
   `instruction_key`, your policy reads it too.
 - Until the first plan comes, the arm holds and `status` says `waiting_for_plan`. The module keeps sending what the
   machine observes, which is what the planner plans from, and asks your policy again when told to.
-- Your policy reads its plan with its `episode`, so it needs an act function or an `@seq.observe` that takes one. See
-  [Planners](https://generalsequences.com/docs/policy/#planner).
+- Your policy reads its plan with its `episode`, so it needs an act function or an `@sequence_ai.observe` that takes
+  one. See [Planners](https://generalsequences.com/docs/policy/#planner).
 
 With no `planner`, the machine runs `policy` as deployed, and no planner plans for it or wakes for it.
 
